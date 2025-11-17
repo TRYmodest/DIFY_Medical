@@ -1,0 +1,33 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: medical-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=123456
+      - MYSQL_DATABASE=medical_db
+      - MYSQL_CHARSET=utf8mb4
+      - MYSQL_COLLATION=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql  # 引用 mysql-data 数据卷
+
+  app:
+    build: .
+    image: medical-app:latest
+    container_name: medical-app
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    ports:
+      - "3031:3031"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/medical_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=123456
+
+# 必须声明数据卷（之前可能误删了这部分）
+volumes:
+  mysql-data:  # 定义 mysql-data 数据卷，供 mysql 服务使用
